@@ -32,10 +32,18 @@ export async function GET(request: NextRequest) {
     }
   });
 
-  // stateをHTTPOnlyクッキーに保存
+  // stateとnonceをHTTPOnlyクッキーに保存
   const response = NextResponse.redirect(authorizeUrl.toString());
 
   response.cookies.set('oauth_state', state, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    maxAge: 600, // 10分間有効
+    path: '/',
+  });
+
+  response.cookies.set('oauth_nonce', nonce, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',

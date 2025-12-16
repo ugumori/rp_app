@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { SERVER_OAUTH_CONFIG, getTokenEndpoint } from '@/lib/config/server';
 import { TokenRequestParams, OAuthTokenResponse } from '@/types/oauth';
+import { validateIdToken, IdTokenValidationError } from '@/lib/auth/id-token';
 
 export async function GET(request: NextRequest) {
   try {
@@ -34,11 +35,21 @@ export async function GET(request: NextRequest) {
     // state検証（CSRF対策）
     const cookieStore = await cookies();
     const storedState = cookieStore.get('oauth_state')?.value;
+    const storedNonce = cookieStore.get('oauth_nonce')?.value;
 
     if (!storedState || storedState !== state) {
       return NextResponse.redirect(
         new URL(
           '/barista/callback?error=invalid_state&error_description=State parameter validation failed (CSRF attack possible)',
+          request.url
+        )
+      );
+    }
+
+    if (!storedNonce) {
+      return NextResponse.redirect(
+        new URL(
+          '/barista/callback?error=invalid_nonce&error_description=Nonce not found in cookies',
           request.url
         )
       );
@@ -86,6 +97,30 @@ export async function GET(request: NextRequest) {
       has_id_token: !!tokenData.id_token,
     });
 
+    // ID Token検証（nonce検証を含む）
+    if (tokenData.id_token) {
+      try {
+        const idTokenClaims = validateIdToken(tokenData.id_token, storedNonce);
+        console.log('ID Token validated successfully:', {
+          sub: idTokenClaims.sub,
+          email: idTokenClaims.email,
+        });
+      } catch (error) {
+        if (error instanceof IdTokenValidationError) {
+          console.error('ID Token validation failed:', error.message);
+          return NextResponse.redirect(
+            new URL(
+              `/barista/callback?error=id_token_validation_failed&error_description=${encodeURIComponent(error.message)}`,
+              request.url
+            )
+          );
+        }
+        throw error;
+      }
+    } else {
+      console.warn('No ID Token received from token endpoint');
+    }
+
     // デバッグ用にトークン情報をクエリパラメータに含める（本番環境では削除推奨）
     const redirectUrl = new URL('/barista/callback', request.url);
     redirectUrl.searchParams.set('success', 'true');
@@ -98,8 +133,9 @@ export async function GET(request: NextRequest) {
     // トークンをクッキーに保存（HTTPOnly、Secure）
     const response = NextResponse.redirect(redirectUrl);
 
-    // state クッキーを削除
+    // state と nonce クッキーを削除（使用済み）
     response.cookies.delete('oauth_state');
+    response.cookies.delete('oauth_nonce');
 
     // トークンを安全なクッキーに保存
     response.cookies.set('access_token', tokenData.access_token, {

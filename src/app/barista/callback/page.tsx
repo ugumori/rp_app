@@ -55,7 +55,7 @@ function CallbackContent() {
             <div className="space-y-6">
               <div className="bg-green-50 p-4 rounded-lg">
                 <p className="text-gray-700">
-                  OAuth 認証が正常に完了しました。アクセストークンは安全なHTTPOnlyクッキーに保存されています。
+                  認証が正常に完了しました。アクセストークンは安全なHTTPOnlyクッキーに保存されています。
                 </p>
               </div>
 
