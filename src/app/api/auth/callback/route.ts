@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
     if (error) {
       return NextResponse.redirect(
         new URL(
-          `/barista/callback?error=${encodeURIComponent(error)}&error_description=${encodeURIComponent(errorDescription || '')}`,
+          `/auth/success?error=${encodeURIComponent(error)}&error_description=${encodeURIComponent(errorDescription || '')}`,
           request.url
         )
       );
@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
     if (!code || !state) {
       return NextResponse.redirect(
         new URL(
-          '/barista/callback?error=invalid_request&error_description=Missing code or state parameter',
+          '/auth/success?error=invalid_request&error_description=Missing code or state parameter',
           request.url
         )
       );
@@ -40,7 +40,7 @@ export async function GET(request: NextRequest) {
     if (!storedState || storedState !== state) {
       return NextResponse.redirect(
         new URL(
-          '/barista/callback?error=invalid_state&error_description=State parameter validation failed (CSRF attack possible)',
+          '/auth/success?error=invalid_state&error_description=State parameter validation failed (CSRF attack possible)',
           request.url
         )
       );
@@ -49,7 +49,7 @@ export async function GET(request: NextRequest) {
     if (!storedNonce) {
       return NextResponse.redirect(
         new URL(
-          '/barista/callback?error=invalid_nonce&error_description=Nonce not found in cookies',
+          '/auth/success?error=invalid_nonce&error_description=Nonce not found in cookies',
           request.url
         )
       );
@@ -82,7 +82,7 @@ export async function GET(request: NextRequest) {
       console.error('Token exchange failed:', errorData);
       return NextResponse.redirect(
         new URL(
-          `/barista/callback?error=token_exchange_failed&error_description=${encodeURIComponent(JSON.stringify(errorData))}`,
+          `/auth/success?error=token_exchange_failed&error_description=${encodeURIComponent(JSON.stringify(errorData))}`,
           request.url
         )
       );
@@ -110,7 +110,7 @@ export async function GET(request: NextRequest) {
           console.error('ID Token validation failed:', error.message);
           return NextResponse.redirect(
             new URL(
-              `/barista/callback?error=id_token_validation_failed&error_description=${encodeURIComponent(error.message)}`,
+              `/auth/success?error=id_token_validation_failed&error_description=${encodeURIComponent(error.message)}`,
               request.url
             )
           );
@@ -122,7 +122,7 @@ export async function GET(request: NextRequest) {
     }
 
     // デバッグ用にトークン情報をクエリパラメータに含める（本番環境では削除推奨）
-    const redirectUrl = new URL('/barista/callback', request.url);
+    const redirectUrl = new URL('/auth/success', request.url);
     redirectUrl.searchParams.set('success', 'true');
     redirectUrl.searchParams.set('token_type', tokenData.token_type);
     redirectUrl.searchParams.set('expires_in', String(tokenData.expires_in));
@@ -164,7 +164,7 @@ export async function GET(request: NextRequest) {
     console.error('Callback processing error:', err);
     return NextResponse.redirect(
       new URL(
-        `/barista/callback?error=server_error&error_description=${encodeURIComponent(err instanceof Error ? err.message : 'Unknown error')}`,
+        `/auth/success?error=server_error&error_description=${encodeURIComponent(err instanceof Error ? err.message : 'Unknown error')}`,
         request.url
       )
     );
