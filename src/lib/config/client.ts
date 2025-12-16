@@ -3,8 +3,8 @@
 
 export const PUBLIC_OAUTH_CONFIG = {
   RESPONSE_TYPE: 'code',
-  SCOPE: process.env.NEXT_PUBLIC_OAUTH_SCOPE || 'openid profile email',
-  BASE_URL: process.env.NEXT_PUBLIC_OAUTH_BASE_URL || '',
+  SCOPE: process.env.OAUTH_SCOPE || 'openid profile email',
+  BASE_URL: process.env.OAUTH_BASE_URL || 'https://custom-neuhaus-web.id.dev.fannaly.net',
   AUTHORIZE_ENDPOINT: '/oauth/authorize',
 } as const;
 

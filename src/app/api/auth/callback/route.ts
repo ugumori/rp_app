@@ -79,10 +79,24 @@ export async function GET(request: NextRequest) {
 
     const tokenData: OAuthTokenResponse = await tokenResponse.json();
 
+    console.log('Token exchange successful:', {
+      token_type: tokenData.token_type,
+      expires_in: tokenData.expires_in,
+      has_access_token: !!tokenData.access_token,
+      has_id_token: !!tokenData.id_token,
+    });
+
+    // デバッグ用にトークン情報をクエリパラメータに含める（本番環境では削除推奨）
+    const redirectUrl = new URL('/barista/callback', request.url);
+    redirectUrl.searchParams.set('success', 'true');
+    redirectUrl.searchParams.set('token_type', tokenData.token_type);
+    redirectUrl.searchParams.set('expires_in', String(tokenData.expires_in));
+    if (tokenData.scope) {
+      redirectUrl.searchParams.set('scope', tokenData.scope);
+    }
+
     // トークンをクッキーに保存（HTTPOnly、Secure）
-    const response = NextResponse.redirect(
-      new URL('/barista/callback?success=true', request.url)
-    );
+    const response = NextResponse.redirect(redirectUrl);
 
     // state クッキーを削除
     response.cookies.delete('oauth_state');
@@ -106,16 +120,9 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    // デバッグ用にトークン情報をクエリパラメータに含める（本番環境では削除推奨）
-    const redirectUrl = new URL('/barista/callback', request.url);
-    redirectUrl.searchParams.set('success', 'true');
-    redirectUrl.searchParams.set('token_type', tokenData.token_type);
-    redirectUrl.searchParams.set('expires_in', String(tokenData.expires_in));
-    if (tokenData.scope) {
-      redirectUrl.searchParams.set('scope', tokenData.scope);
-    }
+    console.log('Cookies set successfully');
 
-    return NextResponse.redirect(redirectUrl);
+    return response;
 
   } catch (err) {
     console.error('Callback processing error:', err);
