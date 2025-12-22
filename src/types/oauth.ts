@@ -36,3 +36,15 @@ export interface CallbackParams {
   error?: string;
   error_description?: string;
 }
+
+export interface UserInfo {
+  sub: string;              // Subject (ユーザー識別子)
+  email?: string;           // メールアドレス
+  email_verified?: boolean; // メールアドレス検証済みか
+  name?: string;            // 表示名
+  given_name?: string;      // 名
+  family_name?: string;     // 姓
+  picture?: string;         // プロフィール画像URL
+  locale?: string;          // ロケール
+  [key: string]: any;       // その他のクレーム
+}

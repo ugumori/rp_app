@@ -100,7 +100,7 @@ export async function GET(request: NextRequest) {
     // ID Token検証（nonce検証を含む）
     if (tokenData.id_token) {
       try {
-        const idTokenClaims = validateIdToken(tokenData.id_token, storedNonce);
+        const idTokenClaims = await validateIdToken(tokenData.id_token, storedNonce);
         console.log('ID Token validated successfully:', {
           sub: idTokenClaims.sub,
           email: idTokenClaims.email,

@@ -1,8 +1,9 @@
 'use client';
 
-import { Suspense } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import { UserInfo } from '@/types/oauth';
 
 function CallbackContent() {
   const searchParams = useSearchParams();
@@ -12,6 +13,36 @@ function CallbackContent() {
   const tokenType = searchParams.get('token_type');
   const expiresIn = searchParams.get('expires_in');
   const scope = searchParams.get('scope');
+
+  const [userInfo, setUserInfo] = useState<UserInfo | null>(null);
+  const [userInfoLoading, setUserInfoLoading] = useState(false);
+  const [userInfoError, setUserInfoError] = useState<string | null>(null);
+
+  // UserInfo取得
+  useEffect(() => {
+    if (success === 'true') {
+      const fetchUserInfo = async () => {
+        setUserInfoLoading(true);
+        try {
+          const response = await fetch('/api/auth/userinfo');
+          if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || 'Failed to fetch user info');
+          }
+          const data = await response.json();
+          console.log(data)
+          setUserInfo(data);
+        } catch (err) {
+          console.error('UserInfo fetch error:', err);
+          setUserInfoError(err instanceof Error ? err.message : 'Unknown error');
+        } finally {
+          setUserInfoLoading(false);
+        }
+      };
+
+      fetchUserInfo();
+    }
+  }, [success]);
 
   if (error) {
     return (
@@ -81,6 +112,83 @@ function CallbackContent() {
                     </div>
                   )}
                 </div>
+              </div>
+
+              {/* UserInfo表示 */}
+              <div className="bg-gray-50 p-4 rounded-lg">
+                <h2 className="text-xl font-semibold text-gray-900 mb-3">ユーザー情報</h2>
+                {userInfoLoading && (
+                  <div className="flex items-center space-x-2">
+                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600"></div>
+                    <span className="text-gray-600">読み込み中...</span>
+                  </div>
+                )}
+                {userInfoError && (
+                  <div className="bg-red-50 p-3 rounded">
+                    <p className="text-red-600 text-sm">エラー: {userInfoError}</p>
+                  </div>
+                )}
+                {userInfo && (
+                  <div className="space-y-2">
+                    {userInfo.sub && (
+                      <div className="flex">
+                        <span className="font-semibold text-gray-700 w-40">Subject (sub):</span>
+                        <span className="text-gray-600 break-all">{userInfo.sub}</span>
+                      </div>
+                    )}
+                    {userInfo.email && (
+                      <div className="flex">
+                        <span className="font-semibold text-gray-700 w-40">Email:</span>
+                        <span className="text-gray-600">{userInfo.email}</span>
+                      </div>
+                    )}
+                    {userInfo.email_verified !== undefined && (
+                      <div className="flex">
+                        <span className="font-semibold text-gray-700 w-40">Email Verified:</span>
+                        <span className="text-gray-600">{userInfo.email_verified ? '✓ 検証済み' : '未検証'}</span>
+                      </div>
+                    )}
+                    {userInfo.name && (
+                      <div className="flex">
+                        <span className="font-semibold text-gray-700 w-40">Name:</span>
+                        <span className="text-gray-600">{userInfo.name}</span>
+                      </div>
+                    )}
+                    {userInfo.given_name && (
+                      <div className="flex">
+                        <span className="font-semibold text-gray-700 w-40">Given Name:</span>
+                        <span className="text-gray-600">{userInfo.given_name}</span>
+                      </div>
+                    )}
+                    {userInfo.family_name && (
+                      <div className="flex">
+                        <span className="font-semibold text-gray-700 w-40">Family Name:</span>
+                        <span className="text-gray-600">{userInfo.family_name}</span>
+                      </div>
+                    )}
+                    {userInfo.locale && (
+                      <div className="flex">
+                        <span className="font-semibold text-gray-700 w-40">Locale:</span>
+                        <span className="text-gray-600">{userInfo.locale}</span>
+                      </div>
+                    )}
+                    {userInfo.picture && (
+                      <div className="flex items-start">
+                        <span className="font-semibold text-gray-700 w-40">Picture:</span>
+                        <img src={userInfo.picture} alt="Profile" className="w-16 h-16 rounded-full" />
+                      </div>
+                    )}
+                    {/* その他のクレームを表示 */}
+                    {Object.entries(userInfo).filter(([key]) =>
+                      !['sub', 'email', 'email_verified', 'name', 'given_name', 'family_name', 'locale', 'picture'].includes(key)
+                    ).map(([key, value]) => (
+                      <div key={key} className="flex">
+                        <span className="font-semibold text-gray-700 w-40">{key}:</span>
+                        <span className="text-gray-600 break-all">{JSON.stringify(value)}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="bg-blue-50 p-4 rounded-lg">

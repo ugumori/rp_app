@@ -20,8 +20,12 @@ export const SERVER_OAUTH_CONFIG = {
   BASE_URL: getEnvVar('OAUTH_BASE_URL'),
   AUTHORIZE_ENDPOINT: '/oauth/authorize',
   TOKEN_ENDPOINT: '/oauth/token',
+  JWKS_ENDPOINT: '/jwk', // 公開鍵セットのエンドポイント
   SESSION_SECRET: getEnvVar('SESSION_SECRET'),
 } as const;
 
 export const getTokenEndpoint = () =>
   `${SERVER_OAUTH_CONFIG.BASE_URL}/api/corporates/${SERVER_OAUTH_CONFIG.CORPORATE_CODE}/tenants/${SERVER_OAUTH_CONFIG.TENANT_CODE}${SERVER_OAUTH_CONFIG.TOKEN_ENDPOINT}`;
+
+export const getJwksEndpoint = () =>
+  `${SERVER_OAUTH_CONFIG.BASE_URL}${SERVER_OAUTH_CONFIG.JWKS_ENDPOINT}`;
