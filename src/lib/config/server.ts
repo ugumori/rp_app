@@ -24,8 +24,23 @@ export const SERVER_OAUTH_CONFIG = {
   SESSION_SECRET: getEnvVar('SESSION_SECRET'),
 } as const;
 
+// バックエンドAPI呼び出し用のクライアント設定（Client Credentials Grant）
+export const BACKEND_API_CONFIG = {
+  CLIENT_ID: getEnvVar('BACKEND_CLIENT_ID'),
+  CLIENT_SECRET: getEnvVar('BACKEND_CLIENT_SECRET'),
+} as const;
+
+const baseApiPath = () =>
+  `${SERVER_OAUTH_CONFIG.BASE_URL}/api/corporates/${SERVER_OAUTH_CONFIG.CORPORATE_CODE}/tenants/${SERVER_OAUTH_CONFIG.TENANT_CODE}`;
+
 export const getTokenEndpoint = () =>
-  `${SERVER_OAUTH_CONFIG.BASE_URL}/api/corporates/${SERVER_OAUTH_CONFIG.CORPORATE_CODE}/tenants/${SERVER_OAUTH_CONFIG.TENANT_CODE}${SERVER_OAUTH_CONFIG.TOKEN_ENDPOINT}`;
+  `${baseApiPath()}${SERVER_OAUTH_CONFIG.TOKEN_ENDPOINT}`;
 
 export const getJwksEndpoint = () =>
   `${SERVER_OAUTH_CONFIG.BASE_URL}${SERVER_OAUTH_CONFIG.JWKS_ENDPOINT}`;
+
+export const getSendMailForExternalConfirmationEndpoint = () =>
+  `${baseApiPath()}/mail/_send-for-external-confirmation`;
+
+export const getVerifyExternalConfirmationEndpoint = (externalConfirmationCode: string) =>
+  `${baseApiPath()}/external-confirmations/${externalConfirmationCode}/_verify`;

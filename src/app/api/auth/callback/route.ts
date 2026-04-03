@@ -36,6 +36,7 @@ export async function GET(request: NextRequest) {
     const cookieStore = await cookies();
     const storedState = cookieStore.get('oauth_state')?.value;
     const storedNonce = cookieStore.get('oauth_nonce')?.value;
+    const storedCodeVerifier = cookieStore.get('oauth_code_verifier')?.value;
 
     if (!storedState || storedState !== state) {
       return NextResponse.redirect(
@@ -55,6 +56,16 @@ export async function GET(request: NextRequest) {
       );
     }
 
+    // PKCE: code_verifierの存在確認
+    if (!storedCodeVerifier) {
+      return NextResponse.redirect(
+        new URL(
+          '/auth/success?error=invalid_pkce&error_description=PKCE code_verifier not found in cookies',
+          request.url
+        )
+      );
+    }
+
     // トークン交換
     const params: TokenRequestParams = {
       grant_type: 'authorization_code',
@@ -62,6 +73,7 @@ export async function GET(request: NextRequest) {
       redirect_uri: SERVER_OAUTH_CONFIG.REDIRECT_URI,
       client_id: SERVER_OAUTH_CONFIG.CLIENT_ID,
       client_secret: SERVER_OAUTH_CONFIG.CLIENT_SECRET,
+      code_verifier: storedCodeVerifier,  // PKCE: 認可リクエスト時に生成した検証キー
     };
 
     const credentials = Buffer.from(
@@ -133,9 +145,10 @@ export async function GET(request: NextRequest) {
     // トークンをクッキーに保存（HTTPOnly、Secure）
     const response = NextResponse.redirect(redirectUrl);
 
-    // state と nonce クッキーを削除（使用済み）
+    // state、nonce、code_verifier クッキーを削除（使用済み）
     response.cookies.delete('oauth_state');
     response.cookies.delete('oauth_nonce');
+    response.cookies.delete('oauth_code_verifier');
 
     // トークンを安全なクッキーに保存
     response.cookies.set('access_token', tokenData.access_token, {

@@ -1,0 +1,18 @@
+{
+  "user_identifier": "019aba56-d4aa-79e3-9eea-ddbac0d00868",
+  "sub": "ddc134a1-0bd1-4295-9376-ca4f71891448",
+  "iss": "https://custom-neuhaus-web.id.dev.fannaly.net",
+  "client_id": "sample_rp_authorization_code_flow_client",
+  "authorities": [],
+  "corporate_code": "neuhaus-web",
+  "aud": "sample_rp_authorization_code_flow_client",
+  "client_identifier": "0198dfef-6aaa-7cc8-a5d3-3d1e63dcaab4",
+  "grant_type": "AUTHORIZATION_CODE",
+  "tenant_identifier": "0198c563-62b1-71a8-8371-3560943404d4",
+  "scope": "openid email profile",
+  "corporate_identifier": "0198c54d-3eca-7527-ba2d-dd6c1ca0452e",
+  "exp": 1765876127,
+  "iat": 1765872527,
+  "jti": "be3a0e47-d010-48a4-9732-8e833c43229f",
+  "tenant_code": "neuhaus-web-customer",
+}

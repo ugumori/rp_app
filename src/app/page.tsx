@@ -28,6 +28,14 @@ export default function Home() {
             >
               {APP_CONFIG.LOGIN_TEXT}
             </Link>
+            <div className="mt-4">
+              <Link
+                href="/signup"
+                className="text-blue-600 hover:underline text-sm"
+              >
+                ユーザー登録はこちら
+              </Link>
+            </div>
           </div>
         </div>
 

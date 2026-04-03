@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { SERVER_OAUTH_CONFIG } from '@/lib/config/server';
 import { AuthorizeParams } from '@/types/oauth';
+import { generateCodeVerifier, generateCodeChallenge } from '@/lib/auth/pkce';
 import crypto from 'crypto';
 
 function generateRandomString(length: number = 32): string {
@@ -8,9 +9,13 @@ function generateRandomString(length: number = 32): string {
 }
 
 export async function GET(request: NextRequest) {
-  // stateとnonceを生成
+  // state、nonce、PKCEパラメータを生成
   const state = generateRandomString();
   const nonce = generateRandomString();
+
+  // PKCE: code_verifierを生成し、そのハッシュをcode_challengeとして使用
+  const codeVerifier = generateCodeVerifier();
+  const codeChallenge = generateCodeChallenge(codeVerifier);
 
   const params: AuthorizeParams = {
     response_type: SERVER_OAUTH_CONFIG.RESPONSE_TYPE,
@@ -19,6 +24,8 @@ export async function GET(request: NextRequest) {
     scope: SERVER_OAUTH_CONFIG.SCOPE,
     state,
     nonce,
+    code_challenge: codeChallenge,
+    code_challenge_method: 'S256',
   };
 
   const authorizeUrl = new URL(
@@ -44,6 +51,15 @@ export async function GET(request: NextRequest) {
   });
 
   response.cookies.set('oauth_nonce', nonce, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    maxAge: 600, // 10分間有効
+    path: '/',
+  });
+
+  // PKCE: code_verifierをクッキーに保存（トークン交換時に使用）
+  response.cookies.set('oauth_code_verifier', codeVerifier, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',

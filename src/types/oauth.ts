@@ -20,6 +20,8 @@ export interface AuthorizeParams {
   scope: string;
   state: string;
   nonce?: string;
+  code_challenge?: string;          // PKCE: code_verifierのハッシュ
+  code_challenge_method?: 'S256';   // PKCE: ハッシュ方式（S256のみ推奨）
 }
 
 export interface TokenRequestParams {
@@ -28,6 +30,7 @@ export interface TokenRequestParams {
   redirect_uri: string;
   client_id: string;
   client_secret: string;
+  code_verifier?: string;  // PKCE: 認可リクエスト時に生成した検証キー
 }
 
 export interface CallbackParams {
